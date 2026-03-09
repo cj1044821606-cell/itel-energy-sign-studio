@@ -1,0 +1,5 @@
+{
+  "name": "多控件门头生成",
+  "description": "An application to automatically design brand storefront signs based on user-provided dimensions, store name, and phone number. The generated design can be exported as a high-quality PDF for printing.",
+  "requestFramePermissions": []
+}

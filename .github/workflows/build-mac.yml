@@ -1,0 +1,44 @@
+name: Build macOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Package Electron app for macOS
+        run: node scripts/package-electron.cjs --platform=darwin --arch=arm64 --out=release-electron-packager
+
+      - name: Zip macOS app bundle
+        run: |
+          cd release-electron-packager
+          APP_DIR=$(find . -maxdepth 1 -type d -name "Itel Energy Sign Studio v*-darwin-arm64" | head -n 1)
+          APP_NAME=$(basename "$APP_DIR")
+          ditto -c -k --sequesterRsrc --keepParent "$APP_NAME" "${APP_NAME}.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-app
+          path: release-electron-packager/*.zip
